@@ -39,29 +39,76 @@ export async function POST(req: Request) {
     return NextResponse.json({
       configured: false,
       error:
-        'Fitur AI belum dikonfigurasi. Admin perlu mengisi environment variable AI_API_KEY (dan opsional AI_BASE_URL, AI_MODEL) di Vercel, lalu redeploy. LearnyBee tidak menampilkan hasil AI palsu.',
+        'Fitur AI belum dikonfigurasi. Admin perlu mengisi environment variable AI_API_KEY (dan opsional AI_PROVIDER, AI_BASE_URL, AI_MODEL) di Vercel, lalu redeploy. LearnyBee tidak menampilkan hasil AI palsu.',
     });
   }
 
+  const systemPrompt = `${SYSTEM[kind]}\nRespond in ${language}.${level ? ` Student level: ${level}.` : ''}`;
+  const base = (process.env.AI_BASE_URL ?? 'https://generativelanguage.googleapis.com/v1beta').replace(/\/$/, '');
+  const provider =
+    (process.env.AI_PROVIDER ?? '').toLowerCase() || (base.includes('googleapis') ? 'gemini' : 'openai');
+  const model = process.env.AI_MODEL ?? (provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
+
   try {
-    const base = (process.env.AI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/$/, '');
-    const model = process.env.AI_MODEL ?? 'gpt-4o-mini';
-    const messages = [
-      { role: 'system', content: `${SYSTEM[kind]}\nRespond in ${language}.${level ? ` Student level: ${level}.` : ''}` },
-      ...history.map((m: { role: string; content: string }) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
-      { role: 'user', content: text },
-    ];
-    const res = await fetch(`${base}/chat/completions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 1200 }),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => '');
-      return NextResponse.json({ configured: true, error: `Layanan AI merespons dengan error (${res.status}). ${detail.slice(0, 200)}` }, { status: 502 });
+    let textOut = '';
+
+    if (provider === 'gemini') {
+      // Google Gemini — native generateContent API.
+      const res = await fetch(`${base}/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [
+            ...history.map((m: { role: string; content: string }) => ({
+              role: m.role === 'assistant' ? 'model' : 'user',
+              parts: [{ text: m.content }],
+            })),
+            { role: 'user', parts: [{ text }] },
+          ],
+          generationConfig: { temperature: 0.4, maxOutputTokens: 1200 },
+        }),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => '');
+        return NextResponse.json(
+          { configured: true, error: `Layanan AI (Gemini) merespons dengan error (${res.status}). ${detail.slice(0, 200)}` },
+          { status: 502 }
+        );
+      }
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts ?? [];
+      textOut = parts.map((p: { text?: string }) => p.text ?? '').join('');
+    } else {
+      // OpenAI-compatible chat completions.
+      const res = await fetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...history.map((m: { role: string; content: string }) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
+            { role: 'user', content: text },
+          ],
+          temperature: 0.4,
+          max_tokens: 1200,
+        }),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => '');
+        return NextResponse.json(
+          { configured: true, error: `Layanan AI merespons dengan error (${res.status}). ${detail.slice(0, 200)}` },
+          { status: 502 }
+        );
+      }
+      const data = await res.json();
+      textOut = data?.choices?.[0]?.message?.content ?? '';
     }
-    const data = await res.json();
-    const textOut = data?.choices?.[0]?.message?.content ?? '';
+
+    if (!textOut.trim()) {
+      return NextResponse.json({ configured: true, error: 'Layanan AI memberi respons kosong. Coba lagi.' }, { status: 502 });
+    }
     return NextResponse.json({ configured: true, text: textOut });
   } catch {
     return NextResponse.json({ configured: true, error: 'Tidak dapat terhubung ke layanan AI. Coba lagi.' }, { status: 502 });
