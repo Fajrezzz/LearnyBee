@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+npm-debug*
+
+# env — never commit secrets
+.env
+.env.local
+.env*.local
+
+# design reference mockups (not part of the site)
+.design-refs/
+
+# uploads
+/tmp/
