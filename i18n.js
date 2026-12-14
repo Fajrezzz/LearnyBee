@@ -58,3 +58,14 @@ Object.assign(strings, {
  'Manajemen SDM':['Human Resource Management','人材管理','إدارة الموارد البشرية','Pengurusan Sumber Manusia','인적 자원 관리'],
  'Etika, CSR, ESG dan Keberlanjutan':['Ethics, CSR, ESG and Sustainability','倫理・CSR・ESG・持続可能性','الأخلاقيات والمسؤولية الاجتماعية والحوكمة والاستدامة','Etika, CSR, ESG dan Kelestarian','윤리, CSR, ESG 및 지속 가능성'],
 });
+
+Object.assign(strings, {
+ 'Pesan terkirim. Terima kasih sudah menghubungi tim LearnyBee!':['Message sent. Thank you for contacting the LearnyBee team!','メッセージを送信しました。LearnyBeeチームにご連絡いただきありがとうございます！','تم إرسال رسالتك. شكرًا لتواصلك مع فريق LearnyBee!','Mesej dihantar. Terima kasih kerana menghubungi pasukan LearnyBee!','메시지가 전송되었습니다. LearnyBee 팀에 연락해 주셔서 감사합니다!'],
+ 'Tidak dapat terhubung ke server. Coba lagi.':['Cannot reach the server. Please try again.','サーバーに接続できません。もう一度お試しください。','تعذر الاتصال بالخادم. حاول مرة أخرى.','Tidak dapat menyambung ke pelayar. Sila cuba lagi.','서버에 연결할 수 없습니다. 다시 시도해 주세요.'],
+ 'Email sudah terdaftar. Silakan masuk.':['This email is already registered. Please sign in.','このメールアドレスは登録済みです。ログインしてください.','هذا البريد مسجل بالفعل. يرجى تسجيل الدخول.','E-mel ini sudah didaftarkan. Sila log masuk.','이미 등록된 이메일입니다. 로그인해 주세요.'],
+ 'Pendaftaran berhasil. Cek email untuk konfirmasi, lalu pilih Masuk.':['Registration successful. Check your email to confirm, then sign in.','登録が完了しました。メールで確認してからログインしてください.','تم التسجيل بنجاح. تحقق من بريدك للتأكيد ثم سجّل الدخول.','Pendaftaran berjaya. Semak e-mel anda untuk pengesahan, kemudian log masuk.','등록이 완료되었습니다. 이메일 확인 후 로그인해 주세요.'],
+ 'Email atau kata sandi tidak cocok.':['Email or password does not match.','メールアドレスまたはパスワードが正しくありません.','البريد الإلكتروني أو كلمة المرور غير صحيحة.','E-mel atau kata laluan tidak sepadan.','이메일 또는 비밀번호가 일치하지 않습니다.'],
+ 'Hapus akun':['Delete account','アカウントを削除','حذف الحساب','Padam akaun','계정 삭제'],
+ 'Hapus akun beserta semua datanya?':['Delete this account and all of its data?','このアカウントとすべてのデータを削除しますか？','هل تريد حذف الحساب وجميع بياناته?','Padam akaun ini dan semua datanya?','이 계정과 모든 데이터를 삭제할까요?'],
+ 'Profil disimpan.':['Profile saved.','プロフィールを保存しました.','تم حفظ الملف الشخصي.','Profil disimpan.','프로필이 저장되었습니다.'],
+});
